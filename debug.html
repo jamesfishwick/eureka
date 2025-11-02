@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eureka - Component Debug Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #0f0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #0f0;
+            border-bottom: 2px solid #0f0;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .section {
+            background: #000;
+            border: 1px solid #0f0;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: #ff0;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .component {
+            margin: 10px 0;
+            padding: 10px;
+            background: #111;
+            border-left: 3px solid #0f0;
+        }
+
+        label {
+            display: inline-block;
+            width: 200px;
+            color: #0ff;
+        }
+
+        input[type="text"], input[type="number"] {
+            background: #000;
+            border: 1px solid #0f0;
+            color: #0f0;
+            padding: 5px;
+            width: 300px;
+            font-family: 'Courier New', monospace;
+        }
+
+        input[readonly] {
+            color: #888;
+        }
+
+        button {
+            background: #0f0;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+            font-family: 'Courier New', monospace;
+        }
+
+        button:hover {
+            background: #0ff;
+        }
+
+        button:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .controls {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .drum-detail {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .output {
+            background: #001a00;
+            border: 1px solid #0f0;
+            padding: 15px;
+            margin-top: 20px;
+            min-height: 100px;
+        }
+
+        .output-title {
+            color: #ff0;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .verse {
+            font-size: 1.3em;
+            color: #fff;
+            text-align: center;
+            padding: 10px;
+            background: #003300;
+            margin: 10px 0;
+        }
+
+        .log {
+            color: #888;
+            font-size: 0.9em;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            padding: 2px 0;
+        }
+
+        .error {
+            color: #f00;
+        }
+
+        .success {
+            color: #0f0;
+        }
+
+        .info {
+            color: #0ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>EUREKA MACHINE - COMPONENT DEBUG INTERFACE</h1>
+
+        <!-- Weight System -->
+        <div class="section">
+            <div class="section-title">DESCENDING WEIGHT SYSTEM</div>
+            <div class="component">
+                <label>Weight Height (cm):</label>
+                <input type="number" id="weight-height" readonly>
+            </div>
+            <div class="component">
+                <label>Weight Velocity (cm/s):</label>
+                <input type="number" id="weight-velocity" readonly>
+            </div>
+            <div class="component">
+                <label>Energy Remaining (%):</label>
+                <input type="number" id="weight-energy" readonly>
+            </div>
+        </div>
+
+        <!-- Gear Train -->
+        <div class="section">
+            <div class="section-title">GEAR TRAIN</div>
+            <div class="component">
+                <label>Weight Gear Rotation (°):</label>
+                <input type="number" id="gear-weight" readonly>
+            </div>
+            <div class="component">
+                <label>Intermediate Gear Rotation (°):</label>
+                <input type="number" id="gear-intermediate" readonly>
+            </div>
+            <div class="component">
+                <label>Drum Gear Rotation (°):</label>
+                <input type="number" id="gear-drum" readonly>
+            </div>
+        </div>
+
+        <!-- Drums -->
+        <div class="section">
+            <div class="section-title">DRUM SYSTEM (6 DRUMS)</div>
+            <div id="drums-container"></div>
+        </div>
+
+        <!-- Staves -->
+        <div class="section">
+            <div class="section-title">STAVE SYSTEM (6 STAVES)</div>
+            <div id="staves-container"></div>
+        </div>
+
+        <!-- Machine State -->
+        <div class="section">
+            <div class="section-title">MACHINE STATE</div>
+            <div class="component">
+                <label>Current Phase:</label>
+                <input type="text" id="machine-phase" readonly>
+            </div>
+            <div class="component">
+                <label>Is Running:</label>
+                <input type="text" id="machine-running" readonly>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button onclick="startCycle()" id="start-btn">START CYCLE</button>
+            <button onclick="stepPhysics()">STEP PHYSICS (1 TICK)</button>
+            <button onclick="rewind()">REWIND MACHINE</button>
+        </div>
+
+        <!-- Output -->
+        <div class="output">
+            <div class="output-title">GENERATED VERSE</div>
+            <div class="verse" id="verse-output">Awaiting cycle...</div>
+            <div class="verse" id="translation-output" style="font-size: 0.9em; color: #0ff;"></div>
+        </div>
+
+        <!-- Log -->
+        <div class="output">
+            <div class="output-title">SYSTEM LOG</div>
+            <div class="log" id="log"></div>
+        </div>
+    </div>
+
+    <script src="components.js"></script>
+    <script>
+        const drums = {
+            drum1: {
+                latin: ["MARTIA", "TURPIA", "LURIDA", "PESSIMA", "ASPERA", "IGNEA", "ALTERA", "BARBARA", "IMPIA", "HORRIDA", "SONTIA", "BELLICA", "FERVIDA", "TRUCIDA", "INVIDA"],
+                english: ["WARLIKE", "DISGRACEFUL", "GHASTLY", "WORST", "HARSH", "FIERY", "OTHER", "FOREIGN", "IMPIOUS", "WILD", "GUILTY", "WARLIKE", "VIOLENT", "MURDEROUS", "ENVIOUS"]
+            },
+            drum2: {
+                latin: ["CASTRA", "SIGNA", "REGNA", "JURA", "FACTA", "TEMPLA", "FERRA", "DAMNA", "VERBA", "FRŒNA", "VINCLA", "SACRA", "PILA", "SPONSA", "TELA", "VOTA"],
+                english: ["FORTS", "BANNERS", "KINGDOMS", "OATHS", "DEEDS", "TEMPLES", "SWORDS", "INJURY", "WORDS", "CURBS", "CHAINS", "RELIGION", "SPEARS", "COVENANTS", "ARMS", "PRAYERS"]
+            },
+            drum3: {
+                latin: ["PALAM", "DOMI", "QUIDEM", "FORIS", "MALIS", "CITO", "TUIS", "FORIS", "SUIS", "SEQUA", "PUTO", "FERIS", "PATET", "FERE", "REIS", "BONIS", "MODIS"],
+                english: ["OPENLY", "AT HOME", "INDEED", "ABROAD", "EVILS", "SPEEDILY", "YOUR", "ABROAD", "OWN", "FOLLOWING", "SPLENDID", "WILD", "LIES OPEN", "ABOUT", "DEFENDANTS", "GOOD", "WAYS"]
+            },
+            drum4: {
+                latin: ["PRŒNARRANT", "PRODUCUNT", "DECLARANT", "CONQUIRANT", "MONSTRABUNT", "PROFUNDUNT", "CORRADUNT", "PROMITTUNT", "CAUSABUNT", "PROMULGANT", "DEPROMANT", "PORTENDUNT", "CONFIRMANT", "PRŒMONSTRANT", "CONJUNGUNT", "PROGIGNUNT", "DECIDUNT", "PRORITANT"],
+                english: ["FORETELL", "LEAD FORWARD", "DECLARE", "PROCURE", "WILL SHOW", "POUR OUT", "RAKE UP", "SEND FORTH", "WILL PLEAD", "PUBLISH", "FETCH", "PORTEND", "STRENGTHEN", "PREDICT", "JOIN TOGETHER", "BEGET", "PERISH", "RUSH FORTH"]
+            },
+            drum5: {
+                latin: ["AGMINA", "CRIMINÆ", "LUMINA", "PRŒLIA", "CARMINA", "VINCULA", "SPICULA", "NUBILA", "VERBERA", "FŒDERA", "JURGIA", "FULGURA", "SOMNIA", "ORGANA", "VULNERA", "NOMINA", "MUNERA", "TRISTIA", "TEMPORA"],
+                english: ["TROOPS", "CHARGES", "LIGHTS", "BATTLES", "SONGS", "BONDS", "JAVELINS", "CLOUDS", "BLOWS", "TREATIES", "QUARRELS", "LIGHTNING", "DREAMS", "ORGANS", "WOUNDS", "NAMES", "DUTIES", "SORROWS", "TIMES"]
+            },
+            drum6: {
+                latin: ["MALA", "NIGRA", "RARA", "MULTA", "LETHA", "QUÆDAM", "NEQUAM", "DURA", "DENSA", "CREBRA", "FUSCA", "PRAVA", "SÆVA", "SENTA", "CARA", "FRIMA", "DIRA", "MŒSTA", "TORVA", "MIRA"],
+                english: ["EVIL", "BLACK", "RARE", "MANY", "DEADLY", "A CERTAIN", "WORTHLESS", "HARD", "DENSE", "FREQUENT", "DARK", "WRONG", "SAVAGE", "ROUGH", "DEAR", "EARLY", "DREADFUL", "SAD", "GRIM", "WONDERFUL"]
+            }
+        };
+
+        let machine = new EurekaMachine(drums);
+        let tickInterval = null;
+
+        // Initialize drum/stave displays
+        function initDisplays() {
+            const drumsContainer = document.getElementById('drums-container');
+            const stavesContainer = document.getElementById('staves-container');
+
+            for (let i = 1; i <= 6; i++) {
+                // Drum
+                const drumDiv = document.createElement('div');
+                drumDiv.className = 'drum-detail';
+                drumDiv.innerHTML = `
+                    <div class="component">
+                        <label>Drum ${i} Rotation (°):</label>
+                        <input type="number" id="drum${i}-rotation" readonly>
+                    </div>
+                    <div class="component">
+                        <label>Drum ${i} Speed:</label>
+                        <input type="number" id="drum${i}-speed" readonly>
+                    </div>
+                    <div class="component">
+                        <label>Drum ${i} Word:</label>
+                        <input type="text" id="drum${i}-word" readonly>
+                    </div>
+                `;
+                drumsContainer.appendChild(drumDiv);
+
+                // Stave
+                const staveDiv = document.createElement('div');
+                staveDiv.className = 'drum-detail';
+                staveDiv.innerHTML = `
+                    <div class="component">
+                        <label>Stave ${i} Position:</label>
+                        <input type="number" id="stave${i}-position" readonly>
+                    </div>
+                    <div class="component">
+                        <label>Stave ${i} Speed:</label>
+                        <input type="number" id="stave${i}-speed" readonly>
+                    </div>
+                    <div class="component">
+                        <label>Stave ${i} Letter:</label>
+                        <input type="text" id="stave${i}-letter" readonly>
+                    </div>
+                `;
+                stavesContainer.appendChild(staveDiv);
+            }
+        }
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            const timestamp = new Date().toLocaleTimeString();
+            entry.textContent = `[${timestamp}] ${message}`;
+            logDiv.insertBefore(entry, logDiv.firstChild);
+        }
+
+        function updateDisplay() {
+            const state = machine.getState();
+
+            // Weight
+            document.getElementById('weight-height').value = machine.weight.height.toFixed(2);
+            document.getElementById('weight-velocity').value = machine.weight.velocity.toFixed(2);
+            document.getElementById('weight-energy').value = state.weightEnergy.toFixed(1);
+
+            // Gears
+            document.getElementById('gear-weight').value = machine.gearTrain.weightGear.rotation.toFixed(2);
+            document.getElementById('gear-intermediate').value = machine.gearTrain.intermediateGear.rotation.toFixed(2);
+            document.getElementById('gear-drum').value = machine.gearTrain.drumGear.rotation.toFixed(2);
+
+            // Drums
+            state.drums.forEach((drum, i) => {
+                document.getElementById(`drum${i+1}-rotation`).value = drum.rotation.toFixed(2);
+                document.getElementById(`drum${i+1}-speed`).value = drum.speed.toFixed(2);
+                document.getElementById(`drum${i+1}-word`).value = drum.word;
+            });
+
+            // Staves
+            state.staves.forEach((stave, i) => {
+                document.getElementById(`stave${i+1}-position`).value = stave.position.toFixed(2);
+                document.getElementById(`stave${i+1}-speed`).value = machine.staves[i].speed.toFixed(2);
+                document.getElementById(`stave${i+1}-letter`).value = stave.letter;
+            });
+
+            // Machine state
+            document.getElementById('machine-phase').value = state.phase;
+            document.getElementById('machine-running').value = state.isRunning ? 'YES' : 'NO';
+
+            // Verse
+            if (state.verse.length > 0) {
+                document.getElementById('verse-output').textContent = state.verse.join(' ');
+
+                // Translation with idiomatic English word order
+                if (machine.generatedTranslations && machine.generatedTranslations.length > 0) {
+                    const t = machine.generatedTranslations;
+                    // Latin: ADJ1 NOUN1 ADV VERB NOUN2 ADJ2
+                    // English: ADJ1 NOUN1 ADV VERB ADJ2 NOUN2
+                    const englishOrder = [t[0], t[1], t[2], t[3], t[5], t[4]];
+                    document.getElementById('translation-output').textContent =
+                        '(' + englishOrder.join(' ').toLowerCase() + ')';
+                }
+            }
+        }
+
+        function startCycle() {
+            log('Starting machine cycle...', 'info');
+            const started = machine.startCycle();
+
+            if (!started) {
+                log('ERROR: Machine wound down - rewind required', 'error');
+                alert('Machine wound down - please rewind!');
+                return;
+            }
+
+            log('Cycle started - phase: ' + machine.currentPhase, 'success');
+            document.getElementById('start-btn').disabled = true;
+
+            // Run physics loop
+            tickInterval = setInterval(() => {
+                machine.tick(0.016);
+                updateDisplay();
+
+                if (!machine.isRunning) {
+                    clearInterval(tickInterval);
+                    document.getElementById('start-btn').disabled = false;
+                    log('Cycle complete - verse generated', 'success');
+                }
+            }, 16);
+        }
+
+        function stepPhysics() {
+            if (!machine.isRunning) {
+                log('Machine not running - start cycle first', 'error');
+                return;
+            }
+            machine.tick(0.016);
+            updateDisplay();
+            log('Physics step executed - phase: ' + machine.currentPhase, 'info');
+        }
+
+        function rewind() {
+            machine.rewind();
+            updateDisplay();
+            log('Machine rewound to starting position', 'success');
+            document.getElementById('verse-output').textContent = 'Ready for next cycle...';
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            initDisplays();
+            updateDisplay();
+            log('Eureka machine initialized', 'success');
+            log('Click START CYCLE to begin verse generation', 'info');
+        });
+    </script>
+</body>
+</html>
