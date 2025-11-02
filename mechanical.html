@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eureka - Interpreting Mechanism</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            color: #eee;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            color: #d4af37;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1em;
+            color: #a8a8a8;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+
+        .description {
+            font-size: 0.85em;
+            color: #6bcf7f;
+            max-width: 1000px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* Main interpreting mechanism */
+        .interpreting-mechanism {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .drums-display {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Individual word group (drum) */
+        .word-group {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 8px;
+            padding: 15px 10px;
+        }
+
+        .word-label {
+            text-align: center;
+            font-size: 0.7em;
+            color: #888;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .staves-container {
+            display: flex;
+            gap: 3px;
+            justify-content: center;
+        }
+
+        /* Single stave with alphabet strip */
+        .stave-assembly {
+            width: 28px;
+            position: relative;
+        }
+
+        .alphabet-strip {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(180deg, #8b7355, #6b5a46);
+            border: 1px solid rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+        }
+
+        .alphabet-letters {
+            position: absolute;
+            width: 100%;
+            top: 0;
+            transition: top 0.3s ease-out;
+        }
+
+        .letter-item {
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75em;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Viewing window - shows one letter */
+        .viewing-slot {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 22px;
+            transform: translateY(-50%);
+            background: transparent;
+            border: 2px solid #d4af37;
+            border-left: none;
+            border-right: none;
+            z-index: 5;
+            pointer-events: none;
+            box-shadow: inset 0 0 15px rgba(212, 175, 55, 0.6);
+        }
+
+        /* Wire indicator container - fixed width */
+        .wire-container {
+            width: 100%;
+            height: 20px;
+            margin-top: 5px;
+            position: relative;
+        }
+
+        /* Wire indicator - variable length */
+        .wire-indicator {
+            height: 8px;
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.9), rgba(212, 175, 55, 0.6));
+            border-radius: 2px;
+            position: absolute;
+            left: 0;
+            top: 6px;
+        }
+
+        .wire-indicator::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -2px;
+            width: 6px;
+            height: 12px;
+            background: #d4af37;
+            border-radius: 50%;
+            box-shadow: 0 0 6px rgba(212, 175, 55, 0.8);
+        }
+
+        /* Current word display */
+        .current-word {
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 5px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .word-display {
+            font-size: 1.2em;
+            color: #d4af37;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        /* Controls */
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .btn {
+            background: linear-gradient(145deg, #d4af37, #c19a2e);
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 25px;
+            font-size: 0.9em;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+            margin: 0 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Verse output */
+        .output {
+            text-align: center;
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .verse {
+            font-size: 1.4em;
+            color: #d4af37;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .translation {
+            font-size: 1em;
+            color: #6bcf7f;
+            font-style: italic;
+        }
+
+        .info {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 10px;
+        }
+
+        /* Status bar */
+        .status-bar {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+        }
+
+        .status-title {
+            font-size: 0.9em;
+            color: #d4af37;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .status-step {
+            font-size: 0.85em;
+            color: #6bcf7f;
+            line-height: 1.4;
+        }
+
+        .status-step.active {
+            color: #d4af37;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>EUREKA - INTERPRETING MECHANISM</h1>
+            <p class="subtitle">Staves Descending onto Wire-Encoded Letters</p>
+            <p class="description">
+                Each stave shows the alphabet vertically (A Æ B C D E F G H I J K L M N O Œ P Q R S T U V X Y Z).
+                Staves descend onto wires below. Wire length determines which letter appears in the viewing slot:
+                <strong>longer wire = shorter fall = earlier letter (A, B, C)</strong> |
+                <strong>shorter wire = longer fall = later letter (X, Y, Z)</strong>.
+            </p>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-title">Machine Status</div>
+            <div class="status-step" id="status-text">Ready to begin cycle...</div>
+        </div>
+
+        <div class="interpreting-mechanism">
+            <div class="drums-display" id="drums-display">
+                <!-- Drum word groups created by JavaScript -->
+            </div>
+
+            <div class="current-word">
+                <div class="word-display" id="verse-letters">- - - - - -</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="start-btn" onclick="startCycle()">Start Cycle</button>
+            <button class="btn" id="rewind-btn" onclick="rewindMachine()">Rewind</button>
+        </div>
+
+        <div class="output">
+            <div class="verse" id="verse-output">Ready...</div>
+            <div class="translation" id="translation-output"></div>
+            <div class="info">The machine contains 6 drums with words encoded as wire lengths, producing 26,265,600 possible verses.</div>
+        </div>
+    </div>
+
+    <script src="components.js"></script>
+    <script src="mechanical.js"></script>
+</body>
+</html>
